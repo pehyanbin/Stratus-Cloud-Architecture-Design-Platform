@@ -4,7 +4,9 @@
 
 **A draw.io-style diagram editor for Zabbix × AWS architectures, built with vanilla HTML, CSS & JavaScript.**
 
-macOS glassmorphism · GNOME-inspired layout · dark theme · zero dependencies · single file
+macOS glassmorphism · GNOME-inspired layout · dark theme · zero dependencies · single file  
+
+Built by <b>Qwen 4 Max</b>  
 
 ![HTML](https://img.shields.io/badge/HTML5-single_file-FF9900?style=flat-square)
 ![CSS](https://img.shields.io/badge/CSS3-glassmorphism-38BDF8?style=flat-square)
