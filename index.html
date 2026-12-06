@@ -247,6 +247,7 @@ select.tin option{background:#131829;color:var(--text)}
 .rng::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #0B1020;box-shadow:0 0 0 1.5px rgba(56,189,248,.7);cursor:grab}
 .rngrow{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
 .rngval{font:600 10px var(--mono);color:var(--muted);width:34px;text-align:right;flex:none}
+.bend-count{font:600 11px var(--mono);color:#FBBF24}
 .sws{display:flex;flex-wrap:wrap;gap:6px}
 .sw{width:22px;height:22px;border-radius:7px;border:2px solid transparent;cursor:pointer;transition:.13s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .sw:hover{transform:scale(1.12)}
@@ -260,6 +261,8 @@ select.tin option{background:#131829;color:var(--text)}
 .edge-ends{display:flex;align-items:center;gap:7px;font:600 10.5px var(--mono);color:var(--muted);background:rgba(0,0,0,.22);border:1px solid var(--stroke);border-radius:8px;padding:7px 9px;margin-bottom:9px}
 .edge-ends b{color:#BFE9FF;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .edge-ends svg{flex:none;color:var(--cyan)}
+.par-note{display:flex;align-items:center;gap:6px;margin-top:9px;font:500 10px var(--mono);color:#FBBF24;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:8px;padding:6px 8px;line-height:1.4}
+.par-note svg{flex:none}
 .ifoot{padding:11px 14px;font:400 10px var(--ui);color:var(--faint);line-height:1.5}
 .multi-count{display:flex;align-items:baseline;gap:7px;margin-bottom:4px}
 .multi-count b{font:700 24px var(--disp);color:var(--cyan)}
@@ -273,6 +276,7 @@ select.tin option{background:#131829;color:var(--text)}
 }
 #statusbar .st{display:flex;align-items:center;gap:6px;white-space:nowrap}
 #stHint{flex:1;justify-content:center;color:var(--faint);font-family:var(--ui);font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stHint.armed{color:#FBBF24}
 #stSel{color:#9FDCFF}
 .savedot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(52,211,153,.8)}
 .savedot.pending{background:var(--amber);box-shadow:0 0 8px rgba(251,191,36,.8);animation:pulse 1s infinite}
@@ -302,7 +306,7 @@ select.tin option{background:#131829;color:var(--text)}
 #toasts{position:fixed;bottom:42px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{
   display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;pointer-events:auto;
-  font:500 12px var(--ui);max-width:min(520px,90vw);animation:toastIn .28s cubic-bezier(.2,.9,.3,1.2) both;
+  font:500 12px var(--ui);max-width:min(560px,90vw);animation:toastIn .28s cubic-bezier(.2,.9,.3,1.2) both;
 }
 .toast.out{animation:toastOut .25s ease both}
 @keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
@@ -411,7 +415,7 @@ select.tin option{background:#131829;color:var(--text)}
     <div class="seg" id="toolSeg">
       <button data-tool="select" class="on" title="Select / move (V)" data-ic="cursor"></button>
       <button data-tool="pan" title="Pan canvas (H · Space)" data-ic="hand"></button>
-      <button data-tool="connect" title="Connect nodes (C)" data-ic="link"></button>
+      <button data-tool="connect" title="Connect nodes (C) — click to arm fan-out" data-ic="link"></button>
     </div>
     <div class="vsep"></div>
     <button class="ibtn" id="btnUndo" title="Undo (⌘Z)" data-ic="undo"></button>
@@ -429,7 +433,7 @@ select.tin option{background:#131829;color:var(--text)}
     <button class="ibtn" id="btnPalette" title="Toggle library panel" data-ic="panelL"></button>
     <button class="ibtn" id="btnInspector" title="Toggle inspector panel" data-ic="panelR"></button>
     <div class="vsep"></div>
-    <button class="btn ghost" id="btnImport" title="Import .stratus project (⌘O)" data-ic="folder" data-lbl="Import"></button>
+    <button class="btn ghost" id="btnImport" title="Import .stratus or draw.io (⌘O)" data-ic="folder" data-lbl="Import"></button>
     <button class="btn ghost" id="btnSave" title="Save .stratus project (⌘S)" data-ic="save" data-lbl="Save"></button>
     <button class="btn primary" id="btnExport" title="Export PNG / JPG / project (⌘E)" data-ic="export" data-lbl="Export"></button>
     <button class="ibtn" id="btnHelp" title="Shortcuts & help (?)" data-ic="help"></button>
@@ -469,9 +473,9 @@ select.tin option{background:#131829;color:var(--text)}
 <div id="ctxMenu" class="glass"></div>
 <div id="toasts"></div>
 <div id="modalRoot"></div>
-<input type="file" id="fileInput" accept=".stratus,.json,application/json" style="display:none">
+<input type="file" id="fileInput" accept=".stratus,.json,.drawio,.xml,.dio,application/json,text/xml" style="display:none">
 <div id="ghost"></div>
-<div id="dropOverlay"><div class="dz"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M12 15l-4-4M12 15l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><b>Drop to import project</b><span>.stratus / .json — your diagram will open instantly</span></div></div>
+<div id="dropOverlay"><div class="dz"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M12 15l-4-4M12 15l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><b>Drop to import diagram</b><span>.stratus / .drawio / .xml / .json — it will open instantly</span></div></div>
 
 <script>
 'use strict';
@@ -494,6 +498,7 @@ function shade(h, p) {
   const c = hexRGB(h), t = p < 0 ? 0 : 255, k = Math.abs(p);
   return 'rgb(' + Math.round(lerp(c.r, t, k)) + ',' + Math.round(lerp(c.g, t, k)) + ',' + Math.round(lerp(c.b, t, k)) + ')';
 }
+function luminance(hex) { const c = hexRGB(hex); return (c.r * 299 + c.g * 587 + c.b * 114) / 1000; }
 function rr(c, x, y, w, h, r) {
   r = Math.max(0, Math.min(r, w / 2, h / 2));
   c.beginPath();
@@ -567,7 +572,9 @@ const IC = {
   layout: '<rect x="4" y="4" width="5" height="5" rx="1"/><rect x="15" y="4" width="5" height="5" rx="1"/><rect x="9.5" y="14" width="5" height="5" rx="1"/><path d="M6.5 9v3h11V9M12 12v2"/>',
   text: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
-  cloud: '<path d="M7 18a4.5 4.5 0 01-.5-9A6 6 0 0118 8.5 4 4 0 0117.5 18z"/>'
+  cloud: '<path d="M7 18a4.5 4.5 0 01-.5-9A6 6 0 0118 8.5 4 4 0 0117.5 18z"/>',
+  fan: '<circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 11l10-5M7 12h10M7 13l10 5"/>',
+  bend: '<path d="M4 18h8V6h8"/><rect x="9.5" y="3.5" width="5" height="5" rx="1" fill="currentColor" stroke="none"/>'
 };
 const ic = (name, s) => {
   s = s || 16;
@@ -752,7 +759,7 @@ const CATALOG = [
 ];
 const itemById = id => CATALOG.find(i => i.id === id) || CATALOG[0];
 const SWATCHES = ['#38BDF8', '#FF9900', '#F0333A', '#34D399', '#8C5CF6', '#FBBF24', '#F471B5', '#94A3B8'];
-const SEL = '#22D3EE', GUIDE = '#F471B5';
+const SEL = '#22D3EE', GUIDE = '#F471B5', ARM = '#FBBF24';
 const BG_THEMES = {
   nebula: { base: '#0A0F1E', glows: [['#8C5CF6', .10, .22, .12, .62], ['#38BDF8', .08, .85, .9, .55], ['#FF9900', .05, .72, .15, .4]] },
   graphite: { base: '#101318', glows: [['#94A3B8', .05, .5, .1, .7]] },
@@ -760,7 +767,7 @@ const BG_THEMES = {
 };
 
 /* ============================== state ============================== */
-const DEF_SETTINGS = { bg: 'nebula', grid: 'dots', gridSize: 24, snap: true, animFlow: true, showMinimap: true, edgeStyle: 'curve', edgeColor: '#38BDF8', edgeWidth: 2, edgeDashed: false };
+const DEF_SETTINGS = { bg: 'nebula', grid: 'dots', gridSize: 24, snap: true, animFlow: true, showMinimap: true, edgeStyle: 'curve', edgeColor: '#38BDF8', edgeWidth: 2, edgeDashed: false, portsPerSide: 3, laneGap: 20 };
 const S = { name: 'Untitled architecture', nodes: [], edges: [], settings: Object.assign({}, DEF_SETTINGS) };
 const V = { px: 0, py: 0, z: 1 };
 let sel = new Set();
@@ -769,9 +776,11 @@ let tool = 'select';
 let spaceHeld = false;
 let editing = null, editorEl = null;
 let draft = null;
+let armed = null;
 let guides = [];
 let clip = null;
 let needsDraw = true;
+let routes = new Map(), routesDirty = true;
 let viewAnim = null;
 let lastW = { x: 0, y: 0 };
 let lastGrid = 'dots';
@@ -781,7 +790,7 @@ const ptr = { id: null, mode: null };
 const touches = new Map();
 let mmMeta = null;
 const LS_KEY = 'stratus:doc:v1';
-const markDirty = () => { needsDraw = true; };
+const markDirty = () => { needsDraw = true; routesDirty = true; };
 
 const nById = id => S.nodes.find(n => n.id === id);
 const eById = id => S.edges.find(e => e.id === id);
@@ -808,7 +817,7 @@ function makeNode(item, cx, cy) {
   return Object.assign(base, { kind: 'service', icon: item.id, label: item.name, sub: item.sub || '', x: cx - 91, y: cy - 33, w: 182, h: 66, color: CATS[item.cat].color });
 }
 function makeEdge(from, to, opts) {
-  return Object.assign({ id: uid(), from, to, label: '', style: S.settings.edgeStyle, color: S.settings.edgeColor, width: S.settings.edgeWidth, dashed: S.settings.edgeDashed, flow: false, arrows: 'end' }, opts || {});
+  return Object.assign({ id: uid(), from, to, label: '', style: S.settings.edgeStyle, color: S.settings.edgeColor, width: S.settings.edgeWidth, dashed: S.settings.edgeDashed, flow: false, arrows: 'end', fromPort: null, toPort: null, waypoints: [] }, opts || {});
 }
 
 /* ============================== seed demo ============================== */
@@ -832,8 +841,8 @@ function seedDemo() {
     N('alb', 'alb', 'Application LB', 'HTTPS listener', 190, 320),
     N('nat', 'nat', 'NAT Gateway', 'Outbound egress', 190, 470),
     N('zproxy', 'zproxy', 'Zabbix Proxy', 'Buffered collection', 190, 620),
-    N('ec2a', 'ec2', 'App Server A', 'EC2 · zabbix-agent', 550, 300),
-    N('ec2b', 'ec2', 'App Server B', 'EC2 · zabbix-agent', 550, 440),
+    N('ec2a', 'ec2', 'App Server A', 'EC2 · zabbix-agent 2', 550, 300),
+    N('ec2b', 'ec2', 'App Server B', 'EC2 · zabbix-agent 2', 550, 440),
     N('rds', 'rds', 'App Database', 'RDS PostgreSQL', 550, 600),
     N('cw', 'cloudwatch', 'CloudWatch', 'AWS metrics', 970, 120),
     N('zs', 'zserver', 'Zabbix Server', 'v7.0 LTS', 970, 300),
@@ -856,7 +865,8 @@ function seedDemo() {
     E('ec2b', 'rds', 'SQL', { color: '#8C5CF6' }),
     E('ec2b', 'zproxy', 'active checks', { color: '#F0333A', style: 'elbow' }),
     E('zproxy', 'zs', '10051', { color: '#F0333A', flow: true }),
-    E('zs', 'ec2a', 'poll 10050', { color: '#F0333A', dashed: true, style: 'elbow' }),
+    E('zs', 'ec2a', 'poll · TCP 10050', { color: '#F0333A', dashed: true, style: 'elbow' }),
+    E('ec2a', 'zs', 'return · TCP 10051', { color: '#F0333A', style: 'elbow', waypoints: [{ x: 880, y: 420 }] }),
     E('zs', 'zdb', 'SQL', { color: '#F0333A' }),
     E('zw', 'zdb', 'read', { color: '#F0333A', dashed: true }),
     E('graf', 'zs', 'API', { color: '#34D399', dashed: true }),
@@ -887,13 +897,17 @@ function sanitizeDoc(doc) {
     return o;
   });
   const ids = new Set(nodes.map(n => n.id));
-  const edges = doc.edges.filter(e => e && e.id && ids.has(e.from) && ids.has(e.to)).map(e => Object.assign({ label: '', style: 'curve', color: '#38BDF8', width: 2, dashed: false, flow: false, arrows: 'end' }, e));
+  const edges = doc.edges.filter(e => e && e.id && ids.has(e.from) && ids.has(e.to)).map(e => {
+    const o = Object.assign({ label: '', style: 'curve', color: '#38BDF8', width: 2, dashed: false, flow: false, arrows: 'end', fromPort: null, toPort: null, waypoints: [] }, e);
+    o.waypoints = Array.isArray(o.waypoints) ? o.waypoints.filter(p => p && Number.isFinite(+p.x) && Number.isFinite(+p.y)).map(p => ({ x: +p.x, y: +p.y })) : [];
+    return o;
+  });
   return { name: typeof doc.name === 'string' ? doc.name : 'Imported architecture', settings: Object.assign({}, DEF_SETTINGS, doc.settings || {}), nodes, edges, view: doc.view };
 }
 function hydrate(doc) {
   const d = sanitizeDoc(doc);
   S.name = d.name; S.settings = d.settings; S.nodes = d.nodes; S.edges = d.edges;
-  sel = new Set(); hover = null; draft = null; guides = [];
+  sel = new Set(); hover = null; draft = null; armed = null; guides = [];
   if (d.view && Number.isFinite(+d.view.z) && +d.view.z > 0) { V.px = +d.view.px || 0; V.py = +d.view.py || 0; V.z = clamp(+d.view.z, .12, 3); return true; }
   return false;
 }
@@ -923,7 +937,7 @@ function restore(s) {
   S.nodes = d.nodes; S.edges = d.edges;
   const ids = new Set([...S.nodes.map(n => n.id), ...S.edges.map(e => e.id)]);
   sel = new Set([...sel].filter(id => ids.has(id)));
-  hover = null; draft = null; guides = [];
+  hover = null; draft = null; armed = null; guides = [];
   markDirty(); renderInspector(); updateStatus(); updateUndoUI(); scheduleSave();
 }
 function undo() { if (hist.idx > 0) { hist.idx--; restore(hist.stack[hist.idx]); toast('Undo', 'info'); } }
@@ -945,20 +959,109 @@ function resize() {
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(stage);
 window.addEventListener('resize', resize);
 
-/* ============================== geometry ============================== */
+/* ============================== geometry & routing ============================== */
 const toWorld = (sx, sy) => ({ x: (sx - V.px) / V.z, y: (sy - V.py) / V.z });
 const toScreen = (wx, wy) => ({ x: wx * V.z + V.px, y: wy * V.z + V.py });
 function evtPos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-function anchor(n, tx, ty) {
+function autoSide(n, tx, ty) {
   const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
   const dx = tx - cx, dy = ty - cy;
-  let side;
-  if (Math.abs(dx) * n.h > Math.abs(dy) * n.w) side = dx > 0 ? 'r' : 'l';
-  else side = dy > 0 ? 'b' : 't';
+  if (Math.abs(dx) * n.h > Math.abs(dy) * n.w) return dx > 0 ? 'r' : 'l';
+  return dy > 0 ? 'b' : 't';
+}
+function anchor(n, tx, ty) {
+  const side = autoSide(n, tx, ty);
   if (side === 'r') return { x: n.x + n.w, y: clamp(ty, n.y + 12, n.y + n.h - 12), side, nx: 1, ny: 0 };
   if (side === 'l') return { x: n.x, y: clamp(ty, n.y + 12, n.y + n.h - 12), side, nx: -1, ny: 0 };
   if (side === 't') return { x: clamp(tx, n.x + 12, n.x + n.w - 12), y: n.y, side, nx: 0, ny: -1 };
   return { x: clamp(tx, n.x + 12, n.x + n.w - 12), y: n.y + n.h, side, nx: 0, ny: 1 };
+}
+function anchorOnSide(n, side, frac) {
+  if (side === 'r') return { x: n.x + n.w, y: n.y + n.h * frac, side, nx: 1, ny: 0 };
+  if (side === 'l') return { x: n.x, y: n.y + n.h * frac, side, nx: -1, ny: 0 };
+  if (side === 't') return { x: n.x + n.w * frac, y: n.y, side, nx: 0, ny: -1 };
+  return { x: n.x + n.w * frac, y: n.y + n.h, side, nx: 0, ny: 1 };
+}
+function parsePort(port) {
+  if (!port || typeof port !== 'string') return null;
+  const side = port[0];
+  if ('trbl'.indexOf(side) < 0) return null;
+  const K = S.settings.portsPerSide || 3;
+  const idx = clamp(parseInt(port.slice(1), 10) || 1, 1, K);
+  return { side, frac: idx / (K + 1) };
+}
+function portAnchor(n, port) {
+  const p = parsePort(port);
+  return p ? anchorOnSide(n, p.side, p.frac) : anchorOnSide(n, 't', .5);
+}
+function shiftAlongSide(n, side, frac, delta) {
+  const horiz = side === 't' || side === 'b';
+  const L = horiz ? n.w : n.h;
+  const m = Math.min(12, L * .15);
+  return anchorOnSide(n, side, clamp((frac * L + delta) / L, m / L, 1 - m / L));
+}
+function portsOf(n) {
+  const K = S.settings.portsPerSide || 3;
+  const out = [];
+  for (let i = 1; i <= K; i++) {
+    const f = i / (K + 1);
+    out.push({ x: n.x + n.w * f, y: n.y, side: 't', id: 't' + i });
+    out.push({ x: n.x + n.w, y: n.y + n.h * f, side: 'r', id: 'r' + i });
+    out.push({ x: n.x + n.w * f, y: n.y + n.h, side: 'b', id: 'b' + i });
+    out.push({ x: n.x, y: n.y + n.h * f, side: 'l', id: 'l' + i });
+  }
+  return out;
+}
+/* Parallel-lane router: edges sharing a node pair get distinct lanes; anchors on a
+   shared node side are spread evenly so repeated links never overlap. */
+function buildRoutes() {
+  routes = new Map();
+  const valid = S.edges.filter(e => nById(e.from) && nById(e.to));
+  const pairs = new Map();
+  for (const e of valid) {
+    const k = e.from < e.to ? e.from + '|' + e.to : e.to + '|' + e.from;
+    if (!pairs.has(k)) pairs.set(k, []);
+    pairs.get(k).push(e);
+  }
+  const lane = new Map();
+  for (const arr of pairs.values()) arr.forEach((e, i) => lane.set(e.id, { lane: i - (arr.length - 1) / 2, lanes: arr.length, flip: e.from > e.to }));
+  const ends = [];
+  for (const e of valid) {
+    const na = nById(e.from), nb = nById(e.to);
+    const ca = { x: na.x + na.w / 2, y: na.y + na.h / 2 }, cb = { x: nb.x + nb.w / 2, y: nb.y + nb.h / 2 };
+    const pa = parsePort(e.fromPort), pb = parsePort(e.toPort);
+    const sa = pa ? pa.side : autoSide(na, cb.x, cb.y);
+    const sb = pb ? pb.side : autoSide(nb, ca.x, ca.y);
+    ends.push({ e, end: 'a', node: na, side: sa, fixed: pa ? pa.frac : null, coord: (sa === 'l' || sa === 'r') ? cb.y : cb.x });
+    ends.push({ e, end: 'b', node: nb, side: sb, fixed: pb ? pb.frac : null, coord: (sb === 'l' || sb === 'r') ? ca.y : ca.x });
+    const li = lane.get(e.id);
+    routes.set(e.id, { a: null, b: null, lane: li.lane, lanes: li.lanes, flip: li.flip });
+  }
+  const buckets = new Map();
+  for (const en of ends) {
+    const k = en.node.id + '|' + en.side;
+    if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push(en);
+  }
+  for (const arr of buckets.values()) {
+    const node = arr[0].node, side = arr[0].side;
+    const horiz = side === 't' || side === 'b';
+    const L = horiz ? node.w : node.h;
+    const origin = horiz ? node.x : node.y;
+    const margin = Math.min(14, L * .18);
+    const free = arr.filter(en => en.fixed == null).sort((p, q) => p.coord - q.coord);
+    const K = free.length;
+    free.forEach((en, i) => {
+      en.frac = K === 1
+        ? clamp((en.coord - origin - margin) / Math.max(1, L - 2 * margin), .12, .88)
+        : (margin + (L - 2 * margin) * ((i + 1) / (K + 1))) / L;
+    });
+    for (const en of arr) {
+      const f = en.fixed != null ? en.fixed : en.frac;
+      routes.get(en.e.id)[en.end] = { side, frac: f };
+    }
+  }
+  routesDirty = false;
 }
 function cubicPt(a, c1, c2, b, t) {
   const u = 1 - t;
@@ -978,33 +1081,91 @@ function polyMid(pts) {
   }
   return pts[Math.floor(pts.length / 2)];
 }
+/* Orthogonal route through user-pinned bend points. segVia[i] = insertion index
+   for a new waypoint dropped on segment i. */
+function elbowVia(A, B, wps) {
+  const vias = [A].concat(wps).concat([B]);
+  const raw = [{ x: A.x, y: A.y }];
+  const via = [];
+  const push = (pt, k) => { if (raw.length) via.push(k); raw.push(pt); };
+  let prevDir = null;
+  for (let k = 0; k < vias.length - 1; k++) {
+    const P = vias[k], Q = vias[k + 1];
+    const isFirst = k === 0, isLast = k === vias.length - 2;
+    const aligned = Math.abs(P.x - Q.x) < .5 || Math.abs(P.y - Q.y) < .5;
+    let corner = null;
+    if (!aligned) {
+      if (isLast && (B.nx || B.ny)) corner = B.nx ? { x: P.x, y: Q.y } : { x: Q.x, y: P.y };
+      else if (isFirst && (A.nx || A.ny)) corner = A.nx ? { x: Q.x, y: P.y } : { x: P.x, y: Q.y };
+      else if (prevDir === 'h') corner = { x: P.x, y: Q.y };
+      else if (prevDir === 'v') corner = { x: Q.x, y: P.y };
+      else corner = A.nx ? { x: Q.x, y: P.y } : { x: P.x, y: Q.y };
+    }
+    if (corner) {
+      push(corner, k);
+      prevDir = Math.abs(corner.x - P.x) > Math.abs(corner.y - P.y) ? 'h' : 'v';
+    }
+    push({ x: Q.x, y: Q.y }, k);
+    const L = raw[raw.length - 2];
+    prevDir = Math.abs(Q.x - L.x) > Math.abs(Q.y - L.y) ? 'h' : 'v';
+  }
+  const pts = [raw[0]], segVia = [];
+  for (let i = 1; i < raw.length; i++) {
+    const p = raw[i], q = pts[pts.length - 1];
+    if (Math.abs(p.x - q.x) > .5 || Math.abs(p.y - q.y) > .5) { pts.push(p); segVia.push(via[i - 1]); }
+  }
+  return { pts, segVia };
+}
 function edgeGeom(e) {
+  if (routesDirty) buildRoutes();
+  const r = routes.get(e.id);
   const na = nById(e.from), nb = nById(e.to);
-  if (!na || !nb) return null;
-  const ac = { x: na.x + na.w / 2, y: na.y + na.h / 2 }, bc = { x: nb.x + nb.w / 2, y: nb.y + nb.h / 2 };
-  const A = anchor(na, bc.x, bc.y), B = anchor(nb, ac.x, ac.y);
-  let pts, mid, dA, dB, curve = null;
+  if (!r || !r.a || !r.b || !na || !nb) return null;
+  let A = anchorOnSide(na, r.a.side, r.a.frac);
+  let B = anchorOnSide(nb, r.b.side, r.b.frac);
+  const gap = S.settings.laneGap || 20;
+  const offRaw = r.lane * gap;
+  const off = offRaw * (r.flip ? -1 : 1);
+  const dx = B.x - A.x, dy = B.y - A.y, dl = Math.hypot(dx, dy) || 1;
+  const px = -dy / dl, py = dx / dl;
+  let pts, mid, dA, dB, curve = null, segVia = null;
   if (e.style === 'line') {
+    if (r.lanes > 1) {
+      A = shiftAlongSide(na, r.a.side, r.a.frac, offRaw);
+      B = shiftAlongSide(nb, r.b.side, r.b.frac, offRaw);
+    }
     pts = [A, B]; mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
     dA = { x: B.x - A.x, y: B.y - A.y }; dB = { x: A.x - B.x, y: A.y - B.y };
   } else if (e.style === 'elbow') {
-    const ah = A.side === 'l' || A.side === 'r', bh = B.side === 'l' || B.side === 'r';
-    if (ah && bh) { const mx = (A.x + B.x) / 2; pts = [A, { x: mx, y: A.y }, { x: mx, y: B.y }, B]; }
-    else if (!ah && !bh) { const my = (A.y + B.y) / 2; pts = [A, { x: A.x, y: my }, { x: B.x, y: my }, B]; }
-    else if (ah) pts = [A, { x: B.x, y: A.y }, B];
-    else pts = [A, { x: A.x, y: B.y }, B];
+    const wps = Array.isArray(e.waypoints) ? e.waypoints.filter(p => p && Number.isFinite(+p.x) && Number.isFinite(+p.y)).map(p => ({ x: +p.x, y: +p.y })) : [];
+    if (wps.length) {
+      const rt = elbowVia(A, B, wps);
+      pts = rt.pts; segVia = rt.segVia;
+    } else {
+      const ah = A.side === 'l' || A.side === 'r', bh = B.side === 'l' || B.side === 'r';
+      if (r.lanes > 1) {
+        if (ah) { const mx = (A.x + B.x) / 2 + offRaw; pts = [A, { x: mx, y: A.y }, { x: mx, y: B.y }, B]; }
+        else { const my = (A.y + B.y) / 2 + offRaw; pts = [A, { x: A.x, y: my }, { x: B.x, y: my }, B]; }
+      } else if (ah && bh) { const mx = (A.x + B.x) / 2; pts = [A, { x: mx, y: A.y }, { x: mx, y: B.y }, B]; }
+      else if (!ah && !bh) { const my = (A.y + B.y) / 2; pts = [A, { x: A.x, y: my }, { x: B.x, y: my }, B]; }
+      else if (ah) pts = [A, { x: B.x, y: A.y }, B];
+      else pts = [A, { x: A.x, y: B.y }, B];
+      segVia = new Array(pts.length - 1).fill(0);
+    }
+    if (pts.length < 2) { pts = [A, B]; segVia = [0]; }
     mid = polyMid(pts);
     dA = { x: pts[1].x - A.x, y: pts[1].y - A.y };
     dB = { x: pts[pts.length - 2].x - B.x, y: pts[pts.length - 2].y - B.y };
   } else {
     const k = clamp(Math.hypot(B.x - A.x, B.y - A.y) * .38, 34, 150);
-    const c1 = { x: A.x + A.nx * k, y: A.y + A.ny * k }, c2 = { x: B.x + B.nx * k, y: B.y + B.ny * k };
+    const c1 = { x: A.x + A.nx * k + px * off, y: A.y + A.ny * k + py * off };
+    const c2 = { x: B.x + B.nx * k + px * off, y: B.y + B.ny * k + py * off };
     curve = { c1, c2 };
     pts = []; for (let i = 0; i <= 24; i++) pts.push(cubicPt(A, c1, c2, B, i / 24));
     mid = cubicPt(A, c1, c2, B, .5);
     dA = { x: c1.x - A.x, y: c1.y - A.y }; dB = { x: c2.x - B.x, y: c2.y - B.y };
   }
-  return { A, B, pts, mid, dA, dB, curve };
+  return { A, B, pts, mid, dA, dB, curve, segVia };
 }
 function sceneBounds(pad) {
   if (!S.nodes.length) return null;
@@ -1017,27 +1178,38 @@ function sceneBounds(pad) {
   pad = pad == null ? 40 : pad;
   return { x: x0 - pad, y: y0 - pad, w: Math.max(60, x1 - x0 + pad * 2), h: Math.max(60, y1 - y0 + pad * 2) };
 }
-function portsOf(n) {
-  return [
-    { x: n.x + n.w / 2, y: n.y, side: 't' },
-    { x: n.x + n.w, y: n.y + n.h / 2, side: 'r' },
-    { x: n.x + n.w / 2, y: n.y + n.h, side: 'b' },
-    { x: n.x, y: n.y + n.h / 2, side: 'l' }
-  ];
-}
 function chipRect(n) {
   if (n._chip) return n._chip;
   return { x: n.x + 12, y: n.y + 10, w: (n.label || '').length * 7 + 46, h: 24 };
 }
 function hitTest(wx, wy) {
   const z = V.z;
+  if (sel.size === 1) {
+    const se = eById([...sel][0]);
+    if (se && se.style === 'elbow') {
+      const gm = edgeGeom(se);
+      if (gm) {
+        const wps = se.waypoints || [];
+        for (let i = 0; i < wps.length; i++) if (Math.hypot(wx - wps[i].x, wy - wps[i].y) < 8 / z) return { type: 'waypoint', id: se.id, index: i };
+        for (let i = 1; i < gm.pts.length; i++) {
+          const P = gm.pts[i - 1], Q = gm.pts[i];
+          if (Math.hypot(Q.x - P.x, Q.y - P.y) < 26 / z) continue;
+          if (Math.hypot(wx - (P.x + Q.x) / 2, wy - (P.y + Q.y) / 2) < 7 / z) return { type: 'segadd', id: se.id, seg: i - 1 };
+        }
+      }
+    }
+  }
   const cands = [];
   if (hover && hover.id) { const h = nById(hover.id); if (h) cands.push(h); }
   if (sel.size === 1) { const s = nById([...sel][0]); if (s && !cands.includes(s)) cands.push(s); }
   for (const n of cands) {
     if (n.kind === 'text') continue;
-    if (sel.size === 1 && sel.has(n.id) && Math.abs(wx - (n.x + n.w)) < 10 / z && Math.abs(wy - (n.y + n.h)) < 10 / z) return { type: 'handle', id: n.id };
-    if (tool === 'select') for (const p of portsOf(n)) if (Math.hypot(wx - p.x, wy - p.y) < 8 / z) return { type: 'port', id: n.id, side: p.side };
+    if (tool === 'select' && sel.size === 1 && sel.has(n.id) && Math.abs(wx - (n.x + n.w)) < 10 / z && Math.abs(wy - (n.y + n.h)) < 10 / z) return { type: 'handle', id: n.id };
+    if (tool === 'select' || tool === 'connect') {
+      let bestP = null, bestD = 8 / z;
+      for (const p of portsOf(n)) { const d = Math.hypot(wx - p.x, wy - p.y); if (d < bestD) { bestD = d; bestP = p; } }
+      if (bestP) return { type: 'port', id: n.id, side: bestP.side, port: bestP.id };
+    }
   }
   for (let i = S.nodes.length - 1; i >= 0; i--) {
     const n = S.nodes[i];
@@ -1172,9 +1344,9 @@ function drawService(c, n, ex) {
     if (sel.has(n.id)) selRing(c, n, 14);
     else if (hover && hover.type === 'node' && hover.id === n.id) { rr(c, n.x, n.y, n.w, n.h, 14); c.lineWidth = 1.4 / z; c.strokeStyle = 'rgba(255,255,255,.3)'; c.stroke(); }
     if (draft && draft.target === n.id) targetRing(c, n);
-    const showPorts = (tool === 'select' && hover && hover.type === 'node' && hover.id === n.id) || (sel.size === 1 && sel.has(n.id));
-    if (showPorts || (tool === 'connect' && hover && hover.id === n.id)) drawPorts(c, n);
-    if (sel.size === 1 && sel.has(n.id)) resizeHandle(c, n);
+    const showPorts = ((tool === 'select' || tool === 'connect') && hover && hover.type === 'node' && hover.id === n.id) || (sel.size === 1 && sel.has(n.id)) || (hover && hover.type === 'port' && hover.id === n.id);
+    if (showPorts) drawPorts(c, n);
+    if (sel.size === 1 && sel.has(n.id) && tool === 'select') resizeHandle(c, n);
   }
 }
 function shapePath(c, n) {
@@ -1226,18 +1398,18 @@ function drawShape(c, n, ex) {
     if (sel.has(n.id)) selRing(c, n, 10);
     else if (hover && hover.type === 'node' && hover.id === n.id) { rr(c, n.x, n.y, n.w, n.h, 10); c.lineWidth = 1.4 / z; c.strokeStyle = 'rgba(255,255,255,.3)'; c.stroke(); }
     if (draft && draft.target === n.id) targetRing(c, n);
-    const showPorts = (tool === 'select' && hover && hover.type === 'node' && hover.id === n.id) || (sel.size === 1 && sel.has(n.id));
-    if (showPorts || (tool === 'connect' && hover && hover.id === n.id)) drawPorts(c, n);
-    if (sel.size === 1 && sel.has(n.id)) resizeHandle(c, n);
+    const showPorts = ((tool === 'select' || tool === 'connect') && hover && hover.type === 'node' && hover.id === n.id) || (sel.size === 1 && sel.has(n.id)) || (hover && hover.type === 'port' && hover.id === n.id);
+    if (showPorts) drawPorts(c, n);
+    if (sel.size === 1 && sel.has(n.id) && tool === 'select') resizeHandle(c, n);
   }
 }
 function drawPorts(c, n) {
   const z = V.z;
   for (const p of portsOf(n)) {
-    const hot = hover && hover.type === 'port' && hover.id === n.id && hover.side === p.side;
-    c.beginPath(); c.arc(p.x, p.y, (hot ? 6 : 4.5) / z, 0, TAU);
+    const hot = hover && hover.type === 'port' && hover.id === n.id && hover.port === p.id;
+    c.beginPath(); c.arc(p.x, p.y, (hot ? 5.5 : 3.2) / z, 0, TAU);
     c.fillStyle = hot ? SEL : '#0B1020'; c.fill();
-    c.lineWidth = 1.5 / z; c.strokeStyle = SEL; c.stroke();
+    c.lineWidth = 1.3 / z; c.strokeStyle = SEL; c.stroke();
   }
 }
 function drawTextNode(c, n, ex) {
@@ -1265,7 +1437,6 @@ function drawArrowHead(c, tip, dir, size, color) {
 }
 function drawEdge(c, e, t, ex) {
   const gm = edgeGeom(e); if (!gm) return;
-  const z = ex ? 1 : V.z;
   const isSel = !ex && sel.has(e.id);
   const isHov = !ex && hover && hover.type === 'edge' && hover.id === e.id;
   const path = () => {
@@ -1307,6 +1478,33 @@ function drawEdge(c, e, t, ex) {
     c.fillStyle = isSel ? '#BFE9FF' : '#C7D2E8'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(e.label, gm.mid.x, gm.mid.y + .5);
   }
+  if (isSel && e.style === 'elbow') {
+    const z = V.z;
+    for (let i = 1; i < gm.pts.length; i++) {
+      const P = gm.pts[i - 1], Q = gm.pts[i];
+      if (Math.hypot(Q.x - P.x, Q.y - P.y) < 26 / z) continue;
+      const mx = (P.x + Q.x) / 2, my = (P.y + Q.y) / 2;
+      const hot = hover && hover.type === 'segadd' && hover.id === e.id && hover.seg === i - 1;
+      c.beginPath(); c.arc(mx, my, (hot ? 6.5 : 5) / z, 0, TAU);
+      c.fillStyle = hot ? SEL : '#0B1020'; c.fill();
+      c.lineWidth = 1.3 / z; c.strokeStyle = SEL; c.stroke();
+      const s = 2.2 / z;
+      c.strokeStyle = hot ? '#0B1020' : SEL; c.lineWidth = 1.2 / z;
+      c.beginPath(); c.moveTo(mx - s, my); c.lineTo(mx + s, my); c.moveTo(mx, my - s); c.lineTo(mx, my + s); c.stroke();
+    }
+    const wps = e.waypoints || [];
+    for (let i = 0; i < wps.length; i++) {
+      const wp = wps[i];
+      const hot = hover && hover.type === 'waypoint' && hover.id === e.id && hover.index === i;
+      const r = (hot ? 7 : 5.5) / z;
+      c.save();
+      c.translate(wp.x, wp.y); c.rotate(Math.PI / 4);
+      rr(c, -r, -r, r * 2, r * 2, 1.5 / z);
+      c.fillStyle = hot ? '#FDE68A' : ARM; c.fill();
+      c.lineWidth = 1.2 / z; c.strokeStyle = '#0B1020'; c.stroke();
+      c.restore();
+    }
+  }
 }
 function drawScene(c, t, ex) {
   for (const e of S.edges) drawEdge(c, e, t, ex);
@@ -1317,7 +1515,7 @@ function drawScene(c, t, ex) {
     else if (n.kind === 'shape') drawShape(c, n, ex);
   }
 }
-function drawOverlays(c) {
+function drawOverlays(c, t) {
   const z = V.z;
   for (const gd of guides) {
     c.setLineDash([4 / z, 4 / z]); c.lineWidth = 1 / z; c.strokeStyle = GUIDE;
@@ -1327,12 +1525,37 @@ function drawOverlays(c) {
     c.stroke(); c.setLineDash([]);
   }
   if (draft) {
-    const from = nById(draft.from);
-    if (from) {
-      const A = anchor(from, draft.x, draft.y);
+    for (const id of draft.sources) {
+      const from = nById(id); if (!from) continue;
+      const A = (draft.fromPort && draft.sources.length === 1) ? portAnchor(from, draft.fromPort) : anchor(from, draft.x, draft.y);
       c.setLineDash([7 / z, 5 / z]); c.lineWidth = 1.8 / z; c.strokeStyle = SEL;
       c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(draft.x, draft.y); c.stroke(); c.setLineDash([]);
       drawArrowHead(c, { x: draft.x, y: draft.y }, { x: draft.x - A.x, y: draft.y - A.y }, 9 / z, SEL);
+    }
+  }
+  if (armed) {
+    const pulse = .55 + .35 * Math.sin(t * .006);
+    for (const id of armed.sources) {
+      const n = nById(id); if (!n) continue;
+      const p = 6 / z;
+      rr(c, n.x - p, n.y - p, n.w + p * 2, n.h + p * 2, 16);
+      c.setLineDash([8 / z, 5 / z]); c.lineWidth = 2 / z; c.strokeStyle = rgba(ARM, pulse); c.stroke(); c.setLineDash([]);
+      const A = anchor(n, armed.x, armed.y);
+      c.setLineDash([7 / z, 5 / z]); c.lineWidth = 1.6 / z; c.strokeStyle = rgba(ARM, .8);
+      c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(armed.x, armed.y); c.stroke(); c.setLineDash([]);
+      drawArrowHead(c, { x: armed.x, y: armed.y }, { x: armed.x - A.x, y: armed.y - A.y }, 9 / z, rgba(ARM, .9));
+    }
+    if (hover && hover.type === 'node' && armed.sources.indexOf(hover.id) < 0) {
+      const n = nById(hover.id); if (n) targetRing(c, n);
+    }
+    if (armed.flash) {
+      const n = nById(armed.flash);
+      const dt = performance.now() - armed.flashT;
+      if (n && dt < 500) {
+        const k = 1 - dt / 500, p = (10 + 16 * (1 - k)) / z;
+        rr(c, n.x - p, n.y - p, n.w + p * 2, n.h + p * 2, 18);
+        c.lineWidth = 2.5 / z; c.strokeStyle = rgba('#34D399', k * .9); c.stroke();
+      } else armed.flash = null;
     }
   }
   if (ptr.mode === 'marquee' && ptr.marq) {
@@ -1351,7 +1574,7 @@ function drawEmpty(c) {
   c.font = '600 19px "Space Grotesk",Inter,sans-serif'; c.fillStyle = '#8B94AB';
   c.fillText('Build your cloud architecture', W / 2, H / 2 + 14);
   c.font = '400 12px Inter,system-ui,sans-serif'; c.fillStyle = '#5A6478';
-  c.fillText('Drag components from the library · double-click canvas to add text · press ? for shortcuts', W / 2, H / 2 + 40);
+  c.fillText('Drag components from the library · import .stratus or draw.io files · press ? for shortcuts', W / 2, H / 2 + 40);
 }
 function drawMinimap() {
   const show = S.settings.showMinimap && W > 560;
@@ -1375,7 +1598,8 @@ function drawMinimap() {
   mg.beginPath();
   for (const e of S.edges) {
     const gm = edgeGeom(e); if (!gm) continue;
-    mg.moveTo(gm.A.x * s + ox, gm.A.y * s + oy); mg.lineTo(gm.B.x * s + ox, gm.B.y * s + oy);
+    mg.moveTo(gm.A.x * s + ox, gm.A.y * s + oy);
+    for (let i = 1; i < gm.pts.length; i++) mg.lineTo(gm.pts[i].x * s + ox, gm.pts[i].y * s + oy);
   }
   mg.stroke();
   for (const n of S.nodes) {
@@ -1395,7 +1619,7 @@ function render(t) {
   const w0 = toWorld(0, 0), w1 = toWorld(W, H);
   drawGrid(g, w0.x, w0.y, w1.x, w1.y, V.z, S.settings);
   drawScene(g, t, false);
-  drawOverlays(g);
+  drawOverlays(g, t);
   if (!S.nodes.length) { g.setTransform(DPR, 0, 0, DPR, 0, 0); drawEmpty(g); }
   drawMinimap();
 }
@@ -1412,7 +1636,7 @@ function stepView(now) {
 function tick(t) {
   stepView(t);
   const flow = S.settings.animFlow && S.edges.some(e => e.flow) && !document.hidden;
-  if (needsDraw || flow) { needsDraw = false; render(t); }
+  if (needsDraw || flow || armed) { needsDraw = false; render(t); }
   requestAnimationFrame(tick);
 }
 
@@ -1460,12 +1684,42 @@ function addNodeAt(item, wx, wy) {
   }
   return n;
 }
-function addEdge(from, to) {
-  const e = makeEdge(from, to);
+function addEdge(from, to, opts) {
+  const e = makeEdge(from, to, opts);
   S.edges.push(e);
   return e;
 }
+function relName(ns, nt) {
+  if (ns > 1 && nt > 1) return 'many → many';
+  if (ns > 1) return 'many → one';
+  if (nt > 1) return 'one → many';
+  return 'one → one';
+}
+function createLinks(sources, targets, opts) {
+  opts = opts || {};
+  const made = [];
+  for (const s of sources) for (const t of targets) {
+    if (s === t) continue;
+    made.push(addEdge(s, t, { fromPort: opts.fromPort || null, toPort: opts.toPort || null }));
+  }
+  if (!made.length) return made;
+  sel = new Set(made.map(e => e.id));
+  commit(); renderInspector(); updateStatus(); markDirty();
+  if (!opts.silent) {
+    toast(made.length + (made.length === 1 ? ' connection created' : ' connections created') + ' · ' + relName(sources.length, targets.length), 'success');
+  }
+  return made;
+}
+function finishArmed() {
+  if (!armed) return;
+  const a = armed; armed = null;
+  if (a.created) {
+    toast(a.created + ' connections · ' + a.sources.length + ' source' + (a.sources.length > 1 ? 's' : '') + ' → ' + a.targets.size + ' target' + (a.targets.size > 1 ? 's' : '') + ' · ' + relName(a.sources.length, a.targets.size), 'success');
+  }
+  markDirty(); updateStatus();
+}
 function cascadeDelete(nodeIds, edgeIds) {
+  armed = null;
   const ns = new Set(nodeIds), es = new Set(edgeIds);
   for (const e of S.edges) if (ns.has(e.from) || ns.has(e.to)) es.add(e.id);
   S.nodes = S.nodes.filter(n => !ns.has(n.id));
@@ -1608,6 +1862,8 @@ function selectAll() {
 /* ============================== pointer interaction ============================== */
 function cursorFor(h) {
   if (tool === 'pan' || spaceHeld) return 'grab';
+  if (h && h.type === 'waypoint') return 'move';
+  if (h && h.type === 'segadd') return 'crosshair';
   if (tool === 'connect') return 'crosshair';
   if (!h) return 'default';
   if (h.type === 'port') return 'crosshair';
@@ -1689,9 +1945,40 @@ function onDown(e) {
   }
   if (e.button === 2) { ptr.mode = null; return; }
   const h = hitTest(w.x, w.y);
+  if (tool === 'connect' && armed) {
+    const tid = h && (h.type === 'node' || h.type === 'port') ? h.id : null;
+    if (tid && armed.sources.indexOf(tid) < 0) {
+      const made = createLinks(armed.sources, [tid], { silent: true, toPort: h.type === 'port' ? h.port : null });
+      armed.created += made.length;
+      armed.targets.add(tid);
+      armed.flash = tid; armed.flashT = performance.now();
+      markDirty();
+    } else {
+      finishArmed();
+    }
+    ptr.mode = null;
+    return;
+  }
+  if (h && h.type === 'waypoint') {
+    ptr.mode = 'waypoint'; ptr.wpEdge = h.id; ptr.wpIndex = h.index; ptr.moved = false;
+    return;
+  }
+  if (h && h.type === 'segadd') {
+    const ed = eById(h.id);
+    const gm = ed ? edgeGeom(ed) : null;
+    if (ed && gm && gm.pts[h.seg] && gm.pts[h.seg + 1]) {
+      const P = gm.pts[h.seg], Q = gm.pts[h.seg + 1];
+      const at = gm.segVia ? gm.segVia[h.seg] : (ed.waypoints || []).length;
+      if (!Array.isArray(ed.waypoints)) ed.waypoints = [];
+      ed.waypoints.splice(at, 0, { x: (P.x + Q.x) / 2, y: (P.y + Q.y) / 2 });
+      ptr.mode = 'waypoint'; ptr.wpEdge = ed.id; ptr.wpIndex = at; ptr.moved = true;
+      markDirty();
+    }
+    return;
+  }
   if (h && h.type === 'port') {
     ptr.mode = 'connect';
-    draft = { from: h.id, x: w.x, y: w.y, target: null };
+    draft = { sources: [h.id], fromPort: h.port, x: w.x, y: w.y, target: null, toPort: null };
     markDirty(); return;
   }
   if (h && h.type === 'handle') {
@@ -1702,8 +1989,9 @@ function onDown(e) {
   if (h && h.type === 'node') {
     const n = nById(h.id);
     if (tool === 'connect') {
+      const sources = (sel.has(n.id) && selNodes().length > 1) ? selNodes().map(o => o.id) : [n.id];
       ptr.mode = 'connect';
-      draft = { from: n.id, x: w.x, y: w.y, target: null };
+      draft = { sources, fromPort: null, x: w.x, y: w.y, target: null, toPort: null };
       markDirty(); return;
     }
     if (e.shiftKey) { if (sel.has(n.id)) sel.delete(n.id); else sel.add(n.id); }
@@ -1742,11 +2030,12 @@ function onMove(e) {
   if (touches.has(e.pointerId)) touches.set(e.pointerId, pos);
   if (ptr.mode === 'pinch') { applyPinch(); return; }
   if (!ptr.mode) {
+    if (armed) { armed.x = w.x; armed.y = w.y; }
     const h = hitTest(w.x, w.y);
     const changed = JSON.stringify(h) !== JSON.stringify(hover);
     hover = h;
     cv.style.cursor = cursorFor(h);
-    if (changed) markDirty();
+    if (changed || armed) markDirty();
     return;
   }
   if (e.pointerId !== ptr.id) return;
@@ -1756,10 +2045,22 @@ function onMove(e) {
     markDirty();
   } else if (ptr.mode === 'move') { applyMove(w); markDirty(); }
   else if (ptr.mode === 'resize') { applyResize(w); markDirty(); }
+  else if (ptr.mode === 'waypoint') {
+    const ed = eById(ptr.wpEdge);
+    if (ed && Array.isArray(ed.waypoints) && ed.waypoints[ptr.wpIndex]) {
+      let x = w.x, y = w.y;
+      if (S.settings.snap) { x = Math.round(x / S.settings.gridSize) * S.settings.gridSize; y = Math.round(y / S.settings.gridSize) * S.settings.gridSize; }
+      ed.waypoints[ptr.wpIndex] = { x, y };
+      ptr.moved = true; markDirty();
+    }
+  }
   else if (ptr.mode === 'connect' && draft) {
     draft.x = w.x; draft.y = w.y;
+    if (Math.hypot(pos.x - ptr.startS.x, pos.y - ptr.startS.y) > 3) ptr.moved = true;
     const h = hitTest(w.x, w.y);
-    draft.target = h && h.type === 'node' && h.id !== draft.from ? h.id : null;
+    if (h && h.type === 'port' && draft.sources.indexOf(h.id) < 0) { draft.target = h.id; draft.toPort = h.port; }
+    else if (h && h.type === 'node' && draft.sources.indexOf(h.id) < 0) { draft.target = h.id; draft.toPort = null; }
+    else { draft.target = null; draft.toPort = null; }
     markDirty();
   } else if (ptr.mode === 'marquee') {
     ptr.marq.x1 = w.x; ptr.marq.y1 = w.y;
@@ -1778,11 +2079,17 @@ function onUp(e) {
     guides = [];
   } else if (mode === 'resize') {
     if (ptr.moved) { commit(); renderInspector(); }
+  } else if (mode === 'waypoint') {
+    if (ptr.moved) { commit(); renderInspector(); }
   } else if (mode === 'connect') {
-    if (draft && draft.target) {
-      const ed = addEdge(draft.from, draft.target);
-      sel = new Set([ed.id]);
-      commit(); renderInspector(); updateStatus();
+    if (draft) {
+      if (ptr.moved) {
+        if (draft.target) createLinks(draft.sources, [draft.target], { fromPort: draft.fromPort, toPort: draft.toPort });
+      } else if (tool === 'connect') {
+        armed = { sources: draft.sources.slice(), created: 0, targets: new Set(), x: draft.x, y: draft.y, flash: null, flashT: 0 };
+        updateStatus();
+        toast('Linking armed — click target nodes to connect · Esc to finish', 'info');
+      }
     }
     draft = null;
   } else if (mode === 'marquee') {
@@ -1813,6 +2120,15 @@ function onWheel(e) {
 function onDbl(e) {
   const pos = evtPos(e), w = toWorld(pos.x, pos.y);
   const h = hitTest(w.x, w.y);
+  if (h && h.type === 'waypoint') {
+    const ed = eById(h.id);
+    if (ed && Array.isArray(ed.waypoints)) {
+      ed.waypoints.splice(h.index, 1);
+      commit(); renderInspector(); markDirty();
+      toast('Bend point removed', 'info', { label: 'Undo', fn: undo });
+    }
+    return;
+  }
   if (h && h.type === 'node') { const n = nById(h.id); if (n) openEditor(n); }
   else if (h && h.type === 'edge') { const ed = eById(h.id); if (ed) openEditor(ed); }
   else {
@@ -1930,12 +2246,22 @@ function onCtx(e) {
   if (h && h.type === 'edge') {
     const ed = eById(h.id);
     it('edit', 'Edit label', 'dbl-click', () => openEditor(ed));
-    it('reverse', 'Reverse direction', '', () => { const tmp = ed.from; ed.from = ed.to; ed.to = tmp; commit(); renderInspector(); markDirty(); });
+    it('reverse', 'Reverse direction', '', () => { const tmp = ed.from; ed.from = ed.to; ed.to = tmp; ed.waypoints = (ed.waypoints || []).slice().reverse(); commit(); renderInspector(); markDirty(); });
     it('flow', ed.flow ? 'Stop flow animation' : 'Animate flow', '', () => { ed.flow = !ed.flow; commit(); renderInspector(); markDirty(); });
+    if (ed.style === 'elbow') {
+      items.push(null);
+      it('bend', 'Add bend point', '', () => runAct('addBend'));
+      it('close', 'Clear bend points', '', () => runAct('clearBend'));
+    }
     items.push(null);
     it('trash', 'Delete connection', '⌫', deleteSel, true);
   } else if (h && (h.type === 'node' || h.type === 'port' || h.type === 'handle')) {
     const n = nById(h.id);
+    if (selNodes().length > 1) {
+      if (sel.has(h.id)) it('fan', 'Link selected → click targets…', '', () => runAct('armLink'));
+      else it('fan', 'Connect ' + selNodes().length + ' selected → this node', '', () => createLinks(selNodes().map(o => o.id).filter(id => id !== h.id), [h.id]));
+      items.push(null);
+    }
     it('edit', 'Edit label', 'dbl-click', () => openEditor(n));
     it('copy', 'Duplicate', '⌘D', duplicateSel);
     items.push(null);
@@ -2007,7 +2333,7 @@ function confirmModal(title, msg, okLabel, onOk) {
   card.querySelector('#cfOk').addEventListener('click', () => { closeModal(); onOk(); });
 }
 
-/* ============================== export / import ============================== */
+/* ============================== export ============================== */
 function renderExportTo(canvas, o, preview) {
   const b = sceneBounds(o.padding);
   if (!b) return null;
@@ -2133,23 +2459,208 @@ function openExport() {
   card.querySelector('#eCopy').addEventListener('click', () => copyPNG(o));
   refresh();
 }
-function importText(txt) {
+
+/* ============================== import: stratus + draw.io ============================== */
+function xmlParse(txt) {
+  const doc = new DOMParser().parseFromString(txt, 'text/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('invalid XML');
+  return doc;
+}
+function decodeEntities(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
+function stripLabel(v) {
+  if (!v) return '';
+  const s = String(v).replace(/<br\s*\/?>/gi, '\n').replace(/<div>/gi, '\n').replace(/<\/div>/gi, '').replace(/<[^>]+>/g, '');
+  return decodeEntities(s).replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+function parseStyle(str) {
+  const out = {};
+  if (!str) return out;
+  for (const part of String(str).split(';')) {
+    if (!part) continue;
+    const eq = part.indexOf('=');
+    if (eq < 0) out[part.trim()] = true;
+    else out[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
+  }
+  return out;
+}
+function normColor(v) {
+  if (!v || v === 'default') return null;
+  if (String(v).toLowerCase() === 'none') return 'transparent';
+  const s = String(v).trim();
+  if (/^#[0-9a-fA-F]{3}$/.test(s) || /^#[0-9a-fA-F]{6}$/.test(s)) return s.toUpperCase();
+  return null;
+}
+async function inflateDiagram(b64) {
+  const bin = Uint8Array.from(atob(b64.replace(/\s/g, '')), ch => ch.charCodeAt(0));
+  if (typeof DecompressionStream === 'undefined') throw new Error('this browser cannot decode compressed pages — re-save uncompressed in draw.io (File ▸ Properties ▸ Compressed off)');
+  let lastErr = null;
+  for (const fmt of ['deflate-raw', 'deflate']) {
+    try {
+      const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream(fmt));
+      return await new Response(stream).text();
+    } catch (err) { lastErr = err; }
+  }
+  throw lastErr || new Error('could not decompress page');
+}
+const AWS_ICON_MAP = { ec2: 'ec2', lambda: 'lambda', s3: 's3', amazon_s3: 's3', rds: 'rds', amazon_rds: 'rds', aurora: 'aurora', amazon_aurora: 'aurora', dynamodb: 'dynamodb', amazon_dynamodb: 'dynamodb', elasticache: 'elasticache', amazon_elasticache: 'elasticache', redshift: 'redshift', amazon_redshift: 'redshift', cloudfront: 'cloudfront', route_53: 'route53', elastic_load_balancing: 'alb', application_load_balancer: 'alb', api_gateway: 'apigw', amazon_api_gateway: 'apigw', nat_gateway: 'nat', internet_gateway: 'igw', iam: 'iam', aws_identity_and_access_management: 'iam', waf: 'waf', aws_waf: 'waf', shield: 'shield', cognito: 'cognito', amazon_cognito: 'cognito', secrets_manager: 'secrets', kms: 'kms', cloudwatch: 'cloudwatch', amazon_cloudwatch: 'cloudwatch', cloudtrail: 'cloudtrail', simple_notification_service: 'sns', amazon_simple_notification_service: 'sns', simple_queue_service: 'sqs', amazon_simple_queue_service: 'sqs', eventbridge: 'eventbridge', amazon_eventbridge: 'eventbridge', systems_manager: 'ssm', ecs: 'ecs', eks: 'eks', elastic_container_service: 'ecs', elastic_kubernetes_service: 'eks', auto_scaling: 'asg', elastic_block_store: 'ebs', amazon_elastic_block_store: 'ebs', elastic_file_system: 'efs', amazon_efs: 'efs', glacier: 'glacier', amazon_s3_glacier: 'glacier', backup: 'backup', aws_backup: 'backup', vpc: 'vpc', amazon_vpc: 'vpc', internet: 'internet', users: 'users', user: 'user', corporate_data_center: 'server', traditional_server: 'server', server: 'server', database: 'database', disk: 'ebs', volume: 'ebs', firewall: 'firewall', email: 'email' };
+function detectIcon(resIcon, label) {
+  if (resIcon) {
+    const key = String(resIcon).split('.').pop().toLowerCase();
+    if (AWS_ICON_MAP[key]) return AWS_ICON_MAP[key];
+    for (const k in AWS_ICON_MAP) { if (key.indexOf(k) >= 0) return AWS_ICON_MAP[k]; }
+  }
+  const L = String(label || '').toLowerCase();
+  if (/zabbix\s*server/.test(L)) return 'zserver';
+  if (/zabbix\s*proxy/.test(L)) return 'zproxy';
+  if (/zabbix\s*agent/.test(L)) return 'zagent';
+  if (/zabbix\s*(web|front|ui)/.test(L)) return 'zweb';
+  if (/zabbix\s*(db|database)/.test(L)) return 'zdb';
+  if (/^grafana/.test(L)) return 'grafana';
+  return null;
+}
+async function importDrawio(text, fname) {
+  const doc = xmlParse(text);
+  let model = null, pageName = '', pages = 0;
+  const diagrams = doc.getElementsByTagName('diagram');
+  if (diagrams.length) {
+    pages = diagrams.length;
+    const d0 = diagrams[0];
+    pageName = d0.getAttribute('name') || '';
+    const inner = d0.getElementsByTagName('mxGraphModel');
+    if (inner.length) model = inner[0];
+    else {
+      const b64 = (d0.textContent || '').trim();
+      if (!b64) throw new Error('empty draw.io page');
+      const raw = await inflateDiagram(b64);
+      let xml = raw;
+      try { if (raw.trim().charAt(0) !== '<') xml = decodeURIComponent(raw); } catch (err) { xml = raw; }
+      const m = xmlParse(xml).getElementsByTagName('mxGraphModel');
+      if (m.length) model = m[0];
+    }
+  } else {
+    const m = doc.getElementsByTagName('mxGraphModel');
+    if (m.length) model = m[0];
+  }
+  if (!model) throw new Error('no mxGraphModel found');
+  const cells = Array.prototype.slice.call(model.getElementsByTagName('mxCell'));
+  const byId = new Map();
+  cells.forEach(c => byId.set(c.getAttribute('id'), c));
+  const geoOf = c => { const gs = c.getElementsByTagName('mxGeometry'); return gs.length ? gs[0] : null; };
+  const num = (el, attr, d) => { const v = parseFloat(el && el.getAttribute(attr)); return Number.isFinite(v) ? v : d; };
+  const absCache = new Map(), absBusy = new Set();
+  const parentOff = id => {
+    if (!id || !byId.has(id)) return { x: 0, y: 0 };
+    if (absCache.has(id)) return absCache.get(id);
+    if (absBusy.has(id)) return { x: 0, y: 0 };
+    absBusy.add(id);
+    const c = byId.get(id);
+    let off = { x: 0, y: 0 };
+    if (c.getAttribute('vertex') === '1') {
+      const g = geoOf(c);
+      off = { x: num(g, 'x', 0), y: num(g, 'y', 0) };
+      const po = parentOff(c.getAttribute('parent'));
+      off.x += po.x; off.y += po.y;
+    }
+    absBusy.delete(id);
+    absCache.set(id, off);
+    return off;
+  };
+  const nodes = [], edges = [], idMap = new Map();
+  let skipped = 0;
+  for (const c of cells) {
+    if (c.getAttribute('vertex') !== '1') continue;
+    const g = geoOf(c);
+    if (!g) { skipped++; continue; }
+    const styleStr = c.getAttribute('style') || '';
+    const st = parseStyle(styleStr);
+    const off = parentOff(c.getAttribute('parent'));
+    const x = num(g, 'x', 0) + off.x, y = num(g, 'y', 0) + off.y;
+    const w = Math.max(20, num(g, 'width', 120)), h = Math.max(16, num(g, 'height', 60));
+    const label = stripLabel(c.getAttribute('value'));
+    const nid = uid();
+    idMap.set(c.getAttribute('id'), nid);
+    const fill = normColor(st.fillColor), stroke = normColor(st.strokeColor);
+    let icon = detectIcon(st.resIcon, label);
+    if (!icon && (st.shape === 'cylinder' || st.shape === 'cylinder3')) icon = 'database';
+    const isSwim = /swimlane/i.test(styleStr) || st.container === '1' || st.shape === 'mxgraph.aws4.group';
+    const isText = st.text === true || st.text === '1' || (st.fillColor === 'none' && st.strokeColor === 'none' && !st.shape);
+    let node;
+    if (isSwim) {
+      node = { id: nid, kind: 'container', icon: 'group', label: label || 'Group', x, y, w, h, color: stroke || fill || '#94A3B8', dashed: st.dashed === '1' };
+    } else if (isText) {
+      node = { id: nid, kind: 'text', icon: 'text', text: label || 'Text', fontSize: clamp(parseFloat(st.fontSize) || 14, 8, 120), color: normColor(st.fontColor) || '#E7ECF5', x, y, w, h };
+    } else if (icon) {
+      const item = itemById(icon);
+      node = { id: nid, kind: 'service', icon, label: label || item.name, sub: item.sub || '', x, y, w: Math.max(150, w), h: Math.max(56, h), color: fill || stroke || CATS[item.cat].color };
+    } else {
+      let shape = 'rect';
+      if (st.ellipse === true || st.shape === 'ellipse') shape = Math.abs(w - h) < 8 ? 'circle' : 'ellipse';
+      else if (st.rhombus === true || st.shape === 'rhombus' || st.shape === 'diamond') shape = 'diamond';
+      else if (st.triangle === true || st.shape === 'triangle') shape = 'triangle';
+      else if (st.shape === 'hexagon') shape = 'hex';
+      else if (st.shape === 'parallelogram') shape = 'para';
+      else if (st.rounded === '1' || st.rounded === true) shape = 'round';
+      const fillColor = fill || '#FFFFFF', strokeColor = stroke || '#000000';
+      const fontColor = normColor(st.fontColor) || (luminance(fillColor === 'transparent' ? '#0A0F1E' : fillColor) > 150 ? '#0B1020' : '#E7ECF5');
+      node = { id: nid, kind: 'shape', shape, icon: shape, label, x, y, w, h, fill: fillColor, stroke: strokeColor, strokeStyle: st.dashed === '1' ? 'dashed' : 'solid', strokeWidth: clamp(parseFloat(st.strokeWidth) || 1, 0, 12), fontSize: clamp(parseFloat(st.fontSize) || 12, 8, 120), textColor: fontColor, color: strokeColor === 'transparent' ? fillColor : strokeColor };
+    }
+    nodes.push(node);
+  }
+  for (const c of cells) {
+    if (c.getAttribute('edge') !== '1') continue;
+    const s = idMap.get(c.getAttribute('source')), t = idMap.get(c.getAttribute('target'));
+    if (!s || !t) { skipped++; continue; }
+    const st = parseStyle(c.getAttribute('style'));
+    const g = geoOf(c);
+    let wps = [];
+    if (g) {
+      const arrs = g.getElementsByTagName('Array');
+      for (const a of arrs) {
+        if (a.getAttribute('as') === 'points') {
+          for (const p of a.getElementsByTagName('mxPoint')) wps.push({ x: num(p, 'x', 0), y: num(p, 'y', 0) });
+        }
+      }
+    }
+    const orth = /orthogonal|elbow|entityRelation/i.test(String(st.edgeStyle || ''));
+    const curved = st.curved === '1';
+    let style = orth ? 'elbow' : curved ? 'curve' : 'line';
+    if (wps.length && !curved) style = 'elbow';
+    const endA = st.endArrow || 'classic', startA = st.startArrow || 'none';
+    const arrows = (endA === 'none' && startA === 'none') ? 'none' : (endA !== 'none' && startA !== 'none') ? 'both' : 'end';
+    const ed = { id: uid(), from: s, to: t, label: stripLabel(c.getAttribute('value')), style, color: normColor(st.strokeColor) || '#94A3B8', width: clamp(parseFloat(st.strokeWidth) || 1.5, .5, 12), dashed: st.dashed === '1', flow: false, arrows, fromPort: null, toPort: null, waypoints: style === 'elbow' ? wps : [] };
+    if (startA !== 'none' && endA === 'none') { ed.from = t; ed.to = s; ed.waypoints = ed.waypoints.slice().reverse(); }
+    edges.push(ed);
+  }
+  if (!nodes.length) throw new Error('no shapes found in file');
+  nodes.sort((a, b) => (a.kind === 'container' ? 0 : 1) - (b.kind === 'container' ? 0 : 1));
+  S.name = pageName || (fname ? String(fname).replace(/\.[^.]+$/, '') : 'Imported draw.io diagram');
+  S.nodes = nodes; S.edges = edges;
+  sel = new Set(); hover = null; draft = null; armed = null; guides = [];
+  fitView(false); commit(); syncTop(); renderInspector(); updateStatus(); markDirty();
+  toast('Imported draw.io · ' + nodes.length + ' nodes · ' + edges.length + ' links' + (pages > 1 ? ' · page 1 of ' + pages : '') + (skipped ? ' · ' + skipped + ' skipped' : ''), 'success', { label: 'Undo', fn: undo });
+}
+function importText(txt, fname) {
+  const head = String(txt || '').trim().slice(0, 300).toLowerCase();
+  if (head.charAt(0) === '<' || head.indexOf('<mxfile') >= 0 || head.indexOf('<mxgraphmodel') >= 0) {
+    importDrawio(txt, fname).catch(err => toast('draw.io import failed — ' + ((err && err.message) || 'invalid file'), 'error'));
+    return;
+  }
   try {
     const doc = JSON.parse(txt);
     if (doc.app !== 'stratus' && !Array.isArray(doc.nodes)) throw new Error('not a stratus project');
     const hadView = hydrate(doc);
     if (!hadView) fitView(false);
     commit(); syncTop(); renderInspector(); updateStatus(); markDirty();
-    toast('Imported “' + S.name + '” · ' + S.nodes.length + ' nodes · ' + S.edges.length + ' links', 'success');
+    toast('Imported “' + S.name + '” · ' + S.nodes.length + ' nodes · ' + S.edges.length + ' links', 'success', { label: 'Undo', fn: undo });
   } catch (err) {
-    toast('Invalid project file — expected a .stratus JSON project', 'error');
+    toast('Invalid file — expected a .stratus project or draw.io diagram', 'error');
   }
 }
 function pickFile() { $('fileInput').click(); }
 $('fileInput').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0];
   if (!f) return;
-  f.text().then(importText).catch(() => toast('Could not read file', 'error'));
+  f.text().then(t => importText(t, f.name)).catch(() => toast('Could not read file', 'error'));
   e.target.value = '';
 });
 let dragDepth = 0;
@@ -2164,26 +2675,29 @@ window.addEventListener('drop', e => {
   dragDepth = 0; $('dropOverlay').classList.remove('show');
   const f = e.dataTransfer.files && e.dataTransfer.files[0];
   if (!f) return;
-  if (/\.(stratus|json)$/i.test(f.name) || f.type === 'application/json') f.text().then(importText).catch(() => toast('Could not read file', 'error'));
-  else toast('Drop a .stratus project file to import', 'warn');
+  if (/\.(stratus|json|drawio|xml|dio)$/i.test(f.name) || f.type === 'application/json' || f.type === 'text/xml') f.text().then(t => importText(t, f.name)).catch(() => toast('Could not read file', 'error'));
+  else toast('Drop a .stratus project or .drawio diagram to import', 'warn');
 });
 
 /* ============================== help ============================== */
 function helpModal() {
   const rows = [
     ['Select / move', 'V'], ['Pan tool', 'H · Space'], ['Connect tool', 'C'],
+    ['Fan-out: arm source', 'C + click node'], ['Then link targets', 'click each node'],
+    ['Many → one', 'multi-select + drag'], ['Finish linking', 'Esc / Enter'],
+    ['Add elbow bend', 'drag ＋ on line'], ['Move bend', 'drag ◆'], ['Remove bend', 'dbl-click ◆'],
     ['Pan canvas', 'scroll / drag'], ['Zoom', '⌘ + scroll'], ['Fit diagram', 'F · 0'],
     ['Zoom 100%', '1'], ['Rename', 'double-click'], ['Delete', '⌫'],
     ['Undo / redo', '⌘Z · ⌘⇧Z'], ['Duplicate', '⌘D'], ['Copy / paste', '⌘C · ⌘V'],
     ['Select all', '⌘A'], ['Nudge', 'arrow keys'], ['Front / back', '⌘] · ⌘['],
     ['Forward / backward', '⌘⌥] · ⌘⌥['],
     ['Auto-layout', 'L'], ['Cycle grid', 'G'], ['Save project', '⌘S'],
-    ['Export', '⌘E'], ['Import', '⌘O'], ['Shortcuts', '?'], ['Deselect / cancel', 'Esc']
+    ['Export', '⌘E'], ['Import stratus / draw.io', '⌘O'], ['Shortcuts', '?'], ['Deselect / cancel', 'Esc']
   ];
   const card = openModal(
     '<div class="mhead"><h3>Shortcuts & help</h3><button class="ibtn" data-close>' + ic('close') + '</button></div>' +
     '<div class="mbody"><div class="keys">' + rows.map(r => '<div class="krow"><span>' + r[0] + '</span><kbd>' + r[1] + '</kbd></div>').join('') + '</div>' +
-    '<div class="about"><b>Stratus 1.1</b> — cloud architecture studio for <b>Zabbix × AWS</b>. Drag services and basic shapes from the library, pull connections from the cyan ports, and style everything in the inspector — shapes take fill, outline color, dash style and width, including fully transparent. Projects autosave locally; export <b>.stratus</b> files to move work between machines, or PNG/JPG for docs and runbooks.</div></div>' +
+    '<div class="about"><b>Stratus 1.3</b> — cloud architecture studio for <b>Zabbix × AWS</b>. Select an elbow connection and drag its <b>＋ handles</b> to place bend points exactly where the line should turn; drag the amber <b>◆</b> to move a bend, double-click it to remove. Repeated links auto-separate into parallel lanes. Import <b>draw.io</b> (.drawio / .xml, compressed pages included) or <b>.stratus</b> projects — AWS and Zabbix shapes are recognized automatically — and export PNG, JPG or editable projects anytime.</div></div>' +
     '<div class="mfoot"><button class="btn ghost" id="hExample">' + ic('cloud') + ' Load example architecture</button><button class="btn primary" data-close>Got it</button></div>'
   );
   card.querySelector('#hExample').addEventListener('click', () => {
@@ -2284,6 +2798,16 @@ palList.addEventListener('pointercancel', () => { pd = null; ghost.style.display
 
 /* ============================== inspector ============================== */
 const inspBody = $('inspBody');
+function portOpts(cur) {
+  const K = S.settings.portsPerSide || 3;
+  const names = { t: 'Top', r: 'Right', b: 'Bottom', l: 'Left' };
+  let html = '<option value="auto"' + (!cur ? ' selected' : '') + '>Auto · spread</option>';
+  for (const s of ['t', 'r', 'b', 'l']) for (let i = 1; i <= K; i++) {
+    const v = s + i;
+    html += '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + names[s] + ' · ' + i + '/' + K + '</option>';
+  }
+  return html;
+}
 const H_ = {
   sec: (title, body) => '<div class="isec"><h4>' + title + '</h4>' + body + '</div>',
   row: (label, ctrl) => '<div class="irow"><span class="ilbl">' + label + '</span>' + ctrl + '</div>',
@@ -2317,7 +2841,9 @@ function renderInspector() {
         H_.row('Routing', H_.seg('defStyle', [['curve', 'Curve'], ['elbow', 'Elbow'], ['line', 'Line']], st.edgeStyle)) +
         '<div class="icol"><span class="ilbl">Color</span>' + H_.sws('set.edgeColor', st.edgeColor) + '</div>' +
         H_.row('Width', H_.rng('set.edgeWidth', 1, 6, .5, st.edgeWidth, 'px')) +
-        H_.row('Dashed', H_.sw('set.edgeDashed', st.edgeDashed))
+        H_.row('Dashed', H_.sw('set.edgeDashed', st.edgeDashed)) +
+        H_.row('Ports / side', '<select class="tin" data-bind="set.portsPerSide"><option value="1"' + (st.portsPerSide === 1 ? ' selected' : '') + '>1 · center</option><option value="3"' + (st.portsPerSide === 3 ? ' selected' : '') + '>3 per side</option><option value="5"' + (st.portsPerSide === 5 ? ' selected' : '') + '>5 per side</option></select>') +
+        H_.row('Lane spacing', H_.rng('set.laneGap', 8, 40, 2, st.laneGap, 'px'))
       ) +
       H_.sec('View',
         H_.row('Zoom', H_.rng('set.zoom', 25, 250, 5, Math.round(V.z * 100), '%')) +
@@ -2328,7 +2854,7 @@ function renderInspector() {
       H_.sec('Danger zone',
         '<button class="btn danger wide" data-act="clear">' + ic('trash', 14) + ' Clear canvas</button>'
       ) +
-      '<div class="ifoot">Select a node or connection to edit its style. Shapes support transparent fill & outline. Drag from the cyan ports to link components.</div>';
+      '<div class="ifoot">Select an elbow link to drag its bend points. Import .stratus or draw.io files with ⌘O — compressed pages supported.</div>';
   } else if (sel.size === 1 && nodes.length === 1) {
     const n = nodes[0];
     const item = itemById(n.icon);
@@ -2375,6 +2901,7 @@ function renderInspector() {
     const e = edges[0];
     title.textContent = 'Connection';
     const na = nById(e.from), nb = nById(e.to);
+    const pairCount = S.edges.filter(o => (o.from === e.from && o.to === e.to) || (o.from === e.to && o.to === e.from)).length;
     html =
       H_.sec('Connection',
         '<div class="edge-ends"><b>' + esc(na ? na.label || na.text || 'Node' : '?') + '</b>' + ic('reverse', 13) + '<b>' + esc(nb ? nb.label || nb.text || 'Node' : '?') + '</b></div>' +
@@ -2388,6 +2915,16 @@ function renderInspector() {
         H_.row('Dashed', H_.sw('edge.dashed', e.dashed)) +
         H_.row('Animate flow', H_.sw('edge.flow', e.flow))
       ) +
+      H_.sec('Attachment points',
+        H_.row('From port', '<select class="tin" data-bind="edge.fromPort">' + portOpts(e.fromPort) + '</select>') +
+        H_.row('To port', '<select class="tin" data-bind="edge.toPort">' + portOpts(e.toPort) + '</select>') +
+        (pairCount > 1 ? '<div class="par-note">' + ic('fan', 13) + '<span>' + pairCount + ' parallel links on this pair — lanes & anchors auto-separated</span></div>' : '')
+      ) +
+      (e.style === 'elbow' ? H_.sec('Bend points',
+        H_.row('Pinned bends', '<span class="bend-count">' + (e.waypoints || []).length + '</span>') +
+        '<div class="ibtn-row"><button class="btn sm ghost" data-act="addBend">' + ic('plus', 13) + ' Add bend</button><button class="btn sm ghost" data-act="clearBend">' + ic('close', 13) + ' Clear bends</button></div>' +
+        '<div class="ifoot" style="padding:8px 0 0">Drag the ＋ handles on the line to place a bend where it should turn · drag ◆ to move it · double-click ◆ to remove it.</div>'
+      ) : '') +
       H_.sec('Actions',
         '<button class="btn ghost wide" data-act="reverse">' + ic('reverse', 14) + ' Reverse direction</button>' +
         '<button class="btn danger wide" style="margin-top:7px" data-act="del">' + ic('trash', 14) + ' Delete connection</button>'
@@ -2397,6 +2934,10 @@ function renderInspector() {
     html =
       H_.sec('Selection',
         '<div class="multi-count"><b>' + sel.size + '</b><span>items · ' + nodes.length + ' nodes · ' + edges.length + ' links</span></div>'
+      ) +
+      H_.sec('Connect',
+        '<button class="btn ghost wide" data-act="armLink">' + ic('fan', 14) + ' Link selection → click targets</button>' +
+        '<div class="ifoot" style="padding:8px 0 0">Arm the selection, then click any node to fan in (many → one). Click several targets for many → many. Or simply drag from one selected node onto a target.</div>'
       ) +
       H_.sec('Align nodes',
         '<div class="ibtn-row">' + H_.ibtn('align', 'l', 'alignL', 'Align left') + H_.ibtn('align', 'c', 'alignC', 'Align horizontal centers') + H_.ibtn('align', 'r', 'alignR', 'Align right') + H_.ibtn('align', 't', 'alignT', 'Align top') + H_.ibtn('align', 'm', 'alignM', 'Align vertical centers') + H_.ibtn('align', 'b', 'alignB', 'Align bottom') + '</div>' +
@@ -2417,6 +2958,7 @@ function applyBind(bind, val) {
   const scope = parts[0], key = parts[1];
   if (scope === 'set') {
     if (key === 'zoom') { setZoom(val / 100); return; }
+    if (key === 'portsPerSide') val = clamp(parseInt(val, 10) || 3, 1, 5);
     S.settings[key] = val;
     syncTop(); markDirty();
   } else if (scope === 'node') {
@@ -2432,6 +2974,7 @@ function applyBind(bind, val) {
   } else if (scope === 'edge') {
     for (const e of selEdges()) {
       if (key === 'width') { if (Number.isFinite(val)) e.width = clamp(val, .5, 12); }
+      else if (key === 'fromPort' || key === 'toPort') e[key] = (val === 'auto' || !val) ? null : val;
       else e[key] = val;
     }
     markDirty();
@@ -2482,6 +3025,41 @@ function runAct(act, val, btn) {
     if (!bind.startsWith('set.')) commit(); else scheduleSave();
     renderInspector();
   }
+  else if (act === 'armLink') {
+    const ns = selNodes().map(n => n.id);
+    if (!ns.length) { toast('Select nodes to link first', 'info'); return; }
+    setTool('connect');
+    armed = { sources: ns, created: 0, targets: new Set(), x: lastW.x, y: lastW.y, flash: null, flashT: 0 };
+    markDirty(); updateStatus();
+    toast('Armed ' + ns.length + ' source' + (ns.length > 1 ? 's' : '') + ' — click target nodes · Esc to finish', 'info');
+  }
+  else if (act === 'addBend') {
+    const ed = selEdges()[0];
+    if (ed && ed.style === 'elbow') {
+      const gm = edgeGeom(ed);
+      if (gm && gm.pts.length > 1) {
+        let bi = 0, bl = -1;
+        for (let i = 1; i < gm.pts.length; i++) {
+          const l = Math.hypot(gm.pts[i].x - gm.pts[i - 1].x, gm.pts[i].y - gm.pts[i - 1].y);
+          if (l > bl) { bl = l; bi = i - 1; }
+        }
+        const P = gm.pts[bi], Q = gm.pts[bi + 1];
+        const at = gm.segVia ? gm.segVia[bi] : (ed.waypoints || []).length;
+        if (!Array.isArray(ed.waypoints)) ed.waypoints = [];
+        ed.waypoints.splice(at, 0, { x: (P.x + Q.x) / 2, y: (P.y + Q.y) / 2 });
+        commit(); renderInspector(); markDirty();
+        toast('Bend added — drag the ◆ handle to position it', 'info');
+      }
+    }
+  }
+  else if (act === 'clearBend') {
+    const eds = selEdges();
+    if (eds.length) {
+      for (const ed of eds) ed.waypoints = [];
+      commit(); renderInspector(); markDirty();
+      toast('Bend points cleared', 'info', { label: 'Undo', fn: undo });
+    }
+  }
   else if (act === 'front') reorder(1);
   else if (act === 'back') reorder(-1);
   else if (act === 'forward') stepOrder(1);
@@ -2489,7 +3067,7 @@ function runAct(act, val, btn) {
   else if (act === 'dup') duplicateSel();
   else if (act === 'del') deleteSel();
   else if (act === 'delTree') deleteTree(val);
-  else if (act === 'reverse') { for (const ed of selEdges()) { const t = ed.from; ed.from = ed.to; ed.to = t; } commit(); renderInspector(); markDirty(); }
+  else if (act === 'reverse') { for (const ed of selEdges()) { const t = ed.from; ed.from = ed.to; ed.to = t; ed.waypoints = (ed.waypoints || []).slice().reverse(); } commit(); renderInspector(); markDirty(); }
   else if (act === 'align') alignSel(val);
   else if (act === 'dist') distSel(val);
   else if (act === 'fit') fitView(true);
@@ -2497,7 +3075,7 @@ function runAct(act, val, btn) {
   else if (act === 'layout') autoLayout();
   else if (act === 'clear') {
     confirmModal('Clear canvas?', 'All nodes and connections will be removed. You can undo afterwards.', 'Clear canvas', () => {
-      S.nodes = []; S.edges = []; sel = new Set();
+      S.nodes = []; S.edges = []; sel = new Set(); armed = null;
       commit(); renderInspector(); updateStatus(); markDirty();
       toast('Canvas cleared', 'warn', { label: 'Undo', fn: undo });
     });
@@ -2506,6 +3084,7 @@ function runAct(act, val, btn) {
 
 /* ============================== top bar & status ============================== */
 function setTool(t) {
+  if (t !== 'connect') finishArmed();
   tool = t;
   document.querySelectorAll('#toolSeg button').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   cv.style.cursor = cursorFor(hover);
@@ -2521,12 +3100,23 @@ function syncTop() {
 function updateStatus() {
   $('stCounts').textContent = S.nodes.length + ' nodes · ' + S.edges.length + ' links';
   $('stSel').textContent = sel.size ? sel.size + ' selected' : '';
-  const hints = {
-    select: 'Drag to move · pull cyan ports to connect · double-click to rename · right-click for menu',
-    pan: 'Drag to pan · ⌘ + scroll to zoom',
-    connect: 'Drag from one node to another to create a connection'
-  };
-  $('stHint').textContent = hints[tool] || '';
+  const hintEl = $('stHint');
+  hintEl.classList.toggle('armed', !!armed);
+  if (armed) {
+    hintEl.textContent = 'Linking ' + armed.sources.length + ' source' + (armed.sources.length > 1 ? 's' : '') + ' — click target nodes · Enter / Esc to finish';
+  } else {
+    const se = sel.size === 1 ? eById([...sel][0]) : null;
+    if (se && se.style === 'elbow') {
+      hintEl.textContent = 'Elbow selected — drag ＋ to add a bend · drag ◆ to move · double-click ◆ to remove';
+    } else {
+      const hints = {
+        select: 'Drag to move · pull cyan ports to connect · double-click to rename · right-click for menu',
+        pan: 'Drag to pan · ⌘ + scroll to zoom',
+        connect: 'Drag node → node · click a node to arm fan-out, then click targets · multi-select + drag = many → one'
+      };
+      hintEl.textContent = hints[tool] || '';
+    }
+  }
 }
 $('projName').addEventListener('input', e => { S.name = e.target.value; scheduleSave(); });
 $('projName').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); });
@@ -2554,7 +3144,7 @@ $('btnExport').addEventListener('click', openExport);
 $('btnHelp').addEventListener('click', helpModal);
 $('btnRed').addEventListener('click', () => {
   confirmModal('New diagram?', 'Start a blank canvas. Your current work is autosaved locally, and you can undo this action.', 'New diagram', () => {
-    S.nodes = []; S.edges = []; S.name = 'Untitled architecture'; sel = new Set();
+    S.nodes = []; S.edges = []; S.name = 'Untitled architecture'; sel = new Set(); armed = null;
     V.px = W / 2; V.py = H / 2; V.z = 1;
     commit(); syncTop(); renderInspector(); updateStatus(); markDirty();
     toast('New diagram — drag components from the library', 'info');
@@ -2596,9 +3186,11 @@ window.addEventListener('keydown', e => {
     if (k === '[') { e.preventDefault(); reorder(-1); return; }
     return;
   }
+  if (k === 'Enter' && armed) { e.preventDefault(); finishArmed(); return; }
   if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); deleteSel(); return; }
   if (k === 'Escape') {
-    if (draft) { draft = null; ptr.mode = null; }
+    if (armed) finishArmed();
+    else if (draft) { draft = null; ptr.mode = null; }
     else if (ctxEl.classList.contains('open')) closeCtx();
     else if (modalOpen()) closeModal();
     else { sel = new Set(); renderInspector(); updateStatus(); }
@@ -2652,7 +3244,7 @@ function init() {
   syncTop(); renderInspector(); updateStatus(); updateUndoUI(); setSavedUI('local');
   requestAnimationFrame(tick);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { markDirty(); buildPalette(); });
-  if (fresh) setTimeout(() => toast('Welcome to Stratus — a Zabbix × AWS example is loaded. Press ? for shortcuts.', 'info'), 600);
+  if (fresh) setTimeout(() => toast('Welcome to Stratus — select the red elbow link to drag its bend points. Import .stratus or draw.io anytime.', 'info'), 600);
 }
 init();
 </script>
